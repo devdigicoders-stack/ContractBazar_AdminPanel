@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 import { 
   FiShoppingBag, 
   FiUsers, 
+  FiUserCheck,
   FiDollarSign, 
   FiTrendingUp, 
   FiTruck, 
@@ -39,6 +41,7 @@ export default function Dashboard() {
     totalVendorsCount: 0,
     pendingVendorsCount: 0,
     approvedVendorsCount: 0,
+    totalCustomersCount: 0,
     totalRevenue: 0,
     totalCommission: 0,
     totalDeliveryCharges: 0,
@@ -121,7 +124,7 @@ export default function Dashboard() {
       {
         name: t('totalSalesSeries'),
         data: chartData.revenueData,
-        color: '#E65100',
+        color: '#0052CC',
       },
       {
         name: t('adminCommissionSeries'),
@@ -137,7 +140,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-xl shadow-slate-900/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 text-[11px] font-bold bg-primary/20 text-orange-400 rounded-full border border-primary/30 uppercase tracking-wider">
+            <span className="px-3 py-1 text-[11px] font-bold bg-primary/20 text-blue-300 rounded-full border border-primary/30 uppercase tracking-wider">
               {t('liveMonitoring')}
             </span>
             <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
@@ -163,16 +166,16 @@ export default function Dashboard() {
       </div>
 
       {/* KPI Stats Cards (Real Database Count & Aggregation) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Card 1: Total GMV Revenue */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('totalGMV')}</span>
-            <div className="w-10 h-10 rounded-xl bg-orange-50 text-primary flex items-center justify-center">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t('totalGMV')}</span>
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center">
               <FiDollarSign size={20} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-3">
+          <p className="text-xl font-black text-slate-900 mt-3">
             ₹{stats.totalRevenue.toLocaleString()}
           </p>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 mt-2">
@@ -182,14 +185,14 @@ export default function Dashboard() {
         </div>
 
         {/* Card 2: Net Admin Commission */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('adminCommission')}</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t('adminCommission')}</span>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <FiTrendingUp size={20} />
             </div>
           </div>
-          <p className="text-2xl font-black text-emerald-600 mt-3">
+          <p className="text-xl font-black text-emerald-600 mt-3">
             ₹{stats.totalCommission.toLocaleString()}
           </p>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mt-2">
@@ -199,34 +202,49 @@ export default function Dashboard() {
         </div>
 
         {/* Card 3: Total Orders */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/orders" className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition-all block">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('totalOrders')}</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t('totalOrders')}</span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <FiShoppingBag size={20} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-3">{stats.totalOrdersCount}</p>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-orange-600 mt-2">
+          <p className="text-xl font-black text-slate-900 mt-3">{stats.totalOrdersCount}</p>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 mt-2">
             <FiClock size={13} />
             <span>{stats.pendingOrdersCount} {t('activeInDelivery')}</span>
           </div>
-        </div>
+        </Link>
 
         {/* Card 4: Registered Vendors */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/vendors" className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-purple-300 transition-all block">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('totalVendors')}</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t('totalVendors')}</span>
             <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <FiUsers size={20} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-3">{stats.totalVendorsCount}</p>
+          <p className="text-xl font-black text-slate-900 mt-3">{stats.totalVendorsCount}</p>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-600 mt-2">
             <FiAlertCircle size={13} />
             <span>{stats.pendingVendorsCount} {t('pendingKYC')}</span>
           </div>
-        </div>
+        </Link>
+
+        {/* Card 5: Customers & Builders */}
+        <Link to="/customers" className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-400 transition-all block">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{isEnglish ? 'Customers / Builders' : 'ग्राहक / बिल्डर्स'}</span>
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0052CC] flex items-center justify-center">
+              <FiUserCheck size={20} />
+            </div>
+          </div>
+          <p className="text-xl font-black text-[#001161] mt-3">{stats.totalCustomersCount || 0}</p>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0052CC] mt-2">
+            <FiActivity size={13} />
+            <span>{isEnglish ? 'View All Buyers →' : 'सभी ग्राहक देखें →'}</span>
+          </div>
+        </Link>
       </div>
 
       {/* Chart & Pending KYC Verifications */}

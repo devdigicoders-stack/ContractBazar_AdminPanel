@@ -33,6 +33,7 @@ export const translations = {
     // Navigation Menu
     mainMenu: 'Main Menu',
     navDashboard: 'Dashboard',
+    navCustomers: 'Customers & Builders',
     navCategories: 'Categories & Commission',
     navVendors: 'Vendors / Bhattha',
     navOrders: 'All Orders',
@@ -323,6 +324,7 @@ export const translations = {
     // Navigation Menu
     mainMenu: 'मुख्य मेन्यू (Main Menu)',
     navDashboard: 'डैशबोर्ड (Dashboard)',
+    navCustomers: 'ग्राहक / बिल्डर्स (Customers)',
     navCategories: 'कैटेगरी & कमीशन (Categories)',
     navVendors: 'दुकानदार / भट्ठा (Vendors)',
     navOrders: 'कुल ऑर्डर्स (All Orders)',

@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Categories from './pages/Categories';
 import Vendors from './pages/Vendors';
+import Customers from './pages/Customers';
 import Orders from './pages/Orders';
 import DeliveryAgents from './pages/DeliveryAgents';
 import DeliveryAgentDetail from './pages/DeliveryAgentDetail';
@@ -91,6 +92,7 @@ export default function App() {
 
               {/* Protected Admin Routes */}
               <Route path="/" element={<ProtectedLayout><Dashboard /></ProtectedLayout>} />
+              <Route path="/customers" element={<ProtectedLayout><Customers /></ProtectedLayout>} />
               <Route path="/categories" element={<ProtectedLayout><Categories /></ProtectedLayout>} />
               <Route path="/vendors" element={<ProtectedLayout><Vendors /></ProtectedLayout>} />
               <Route path="/vendors/:id" element={<ProtectedLayout><VendorDetail /></ProtectedLayout>} />

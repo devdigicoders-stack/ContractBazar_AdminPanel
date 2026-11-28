@@ -419,7 +419,7 @@ export default function VendorDetail() {
 
       {/* Tabs Section: Products, Orders, Fleet/Drivers, Customers, KYC Details */}
       <Box bg="white" borderRadius="16px" boxShadow="sm" border="1px solid #E2E8F0" p={5}>
-        <Tabs variant="enclosed" colorScheme="orange">
+        <Tabs variant="enclosed" colorScheme="blue">
           <TabList>
             <Tab fontWeight="700">Products Listed ({products.length})</Tab>
             <Tab fontWeight="700">Orders History ({orders.length})</Tab>

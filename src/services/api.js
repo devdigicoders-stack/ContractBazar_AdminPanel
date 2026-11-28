@@ -247,6 +247,29 @@ export const adminPanelApi = {
     });
   },
 
+  // Customers / Builders
+  getCustomers: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiRequest(`/admin/panel/customers${query ? `?${query}` : ''}`);
+  },
+
+  getCustomerDetail360: async (id) => {
+    return await apiRequest(`/admin/panel/customers/${id}/detail360`);
+  },
+
+  updateCustomerStatus: async (id, updateData) => {
+    return await apiRequest(`/admin/panel/customers/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify(updateData),
+    });
+  },
+
+  deleteCustomer: async (id) => {
+    return await apiRequest(`/admin/panel/customers/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
   // Test FCM Push Notification to Customer / Vendor / Delivery apps
   sendTestFcm: async ({ appType, phone, token, title, body }) => {
     return await apiRequest('/test/fcm', {

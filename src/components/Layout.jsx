@@ -4,6 +4,7 @@ import {
   FiHome, 
   FiLayers, 
   FiUsers, 
+  FiUserCheck,
   FiShoppingBag, 
   FiTruck, 
   FiDollarSign, 
@@ -12,8 +13,7 @@ import {
   FiBell,
   FiSearch,
   FiMenu,
-  FiX,
-  FiGlobe
+  FiX
 } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
@@ -24,7 +24,7 @@ export default function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { admin, logout } = useAuth();
-  const { language, toggleLanguage, setLanguage, t, isEnglish } = useLanguage();
+  const { setLanguage, t, isEnglish } = useLanguage();
 
   const handleLogout = () => {
     Swal.fire({
@@ -32,7 +32,7 @@ export default function Layout({ children }) {
       text: t('logoutConfirmText'),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
       confirmButtonText: t('logoutConfirmBtn'),
       cancelButtonText: t('cancel')
@@ -47,9 +47,10 @@ export default function Layout({ children }) {
 
   const navLinks = [
     { to: '/', label: t('navDashboard'), icon: FiHome },
-    { to: '/categories', label: t('navCategories'), icon: FiLayers },
+    { to: '/customers', label: t('navCustomers') || 'Customers / Builders', icon: FiUserCheck },
     { to: '/vendors', label: t('navVendors'), icon: FiUsers },
     { to: '/orders', label: t('navOrders'), icon: FiShoppingBag },
+    { to: '/categories', label: t('navCategories'), icon: FiLayers },
     { to: '/delivery-agents', label: t('navDrivers'), icon: FiTruck },
     { to: '/commissions', label: t('navCommissions'), icon: FiDollarSign },
     { to: '/settings', label: t('navSettings'), icon: FiSettings },
@@ -65,22 +66,26 @@ export default function Layout({ children }) {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar with ContractBazar Deep Navy Theme */}
       <aside className={`
         fixed lg:static inset-y-0 left-0 z-50
-        w-72 bg-slate-900 text-slate-100 flex flex-col justify-between
-        transition-transform duration-300 ease-in-out shrink-0
+        w-72 bg-[#06132D] text-slate-100 flex flex-col justify-between
+        transition-transform duration-300 ease-in-out shrink-0 border-r border-blue-950/80
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
-        {/* Brand Header */}
+        {/* Brand Header with Real ContractBazar Logo */}
         <div>
-          <div className="h-16 flex items-center justify-between px-6 border-b border-slate-800">
+          <div className="h-16 flex items-center justify-between px-6 border-b border-blue-950/80">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-orange-400 text-white font-extrabold flex items-center justify-center text-lg shadow-lg shadow-orange-500/20">
-                CB
-              </div>
+              <img
+                src="/logo.png"
+                alt="ContractBazar"
+                className="w-10 h-10 object-contain rounded-xl shadow-md"
+              />
               <div>
-                <h1 className="font-extrabold text-base tracking-tight text-white leading-tight">Contract Bazar</h1>
+                <h1 className="font-extrabold text-base tracking-tight text-white leading-tight">
+                  Contract<span className="text-[#FFC107]">Bazar</span>
+                </h1>
                 <p className="text-[10px] text-slate-400 font-medium">{t('superAdminPortal')}</p>
               </div>
             </div>
@@ -104,7 +109,7 @@ export default function Layout({ children }) {
                   onClick={() => setSidebarOpen(false)}
                   className={({ isActive }) => `flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${
                     isActive 
-                      ? 'bg-primary text-white shadow-lg shadow-primary/25 font-semibold' 
+                      ? 'bg-primary text-white shadow-lg shadow-primary/30 font-semibold' 
                       : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                   }`}
                 >
@@ -117,10 +122,10 @@ export default function Layout({ children }) {
         </div>
 
         {/* Sidebar Footer User Info */}
-        <div className="p-4 border-t border-slate-800/80 m-3 rounded-2xl bg-slate-900/70">
+        <div className="p-4 border-t border-blue-950/80 m-3 rounded-2xl bg-slate-900/70">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white text-sm border-2 border-primary">
+              <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center font-bold text-white text-sm border-2 border-[#FFC107]">
                 {admin?.name ? admin.name.substring(0, 2).toUpperCase() : 'AD'}
               </div>
               <div className="overflow-hidden">
@@ -135,7 +140,7 @@ export default function Layout({ children }) {
             <button 
               onClick={handleLogout}
               title={t('logout')}
-              className="p-2 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors"
+              className="p-2 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <FiLogOut size={18} />
             </button>
@@ -196,17 +201,17 @@ export default function Layout({ children }) {
             {/* Notification Bell */}
             <button 
               onClick={() => toast(isEnglish ? 'No new system alerts' : 'कोई नया अलर्ट नहीं है', { icon: '🔔' })}
-              className="relative p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors"
+              className="relative p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <FiBell size={19} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full ring-2 ring-white"></span>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FFC107] rounded-full ring-2 ring-white"></span>
             </button>
 
             <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
             {/* Live System Indicator */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="text-xs font-semibold text-slate-700">{t('liveSystem')}</span>
             </div>
           </div>

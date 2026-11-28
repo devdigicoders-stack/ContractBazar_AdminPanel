@@ -8,18 +8,32 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#E65100', // Deep Safety Orange / Terracotta
-          dark: '#BF360C',
-          light: '#FF8A50',
+          DEFAULT: '#0052CC', // ContractBazar Royal Blue (from logo)
+          dark: '#0038D1',
+          light: '#2684FF',
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          500: '#0052CC',
+          600: '#0038D1',
+          700: '#002EAA',
+        },
+        secondary: {
+          DEFAULT: '#FFB800', // ContractBazar Sun Gold (from logo)
+          dark: '#E5A600',
+          light: '#FFD54F',
+        },
+        accent: {
+          DEFAULT: '#FFC107',
+          dark: '#FFA000',
+          light: '#FFD54F',
         },
         navy: {
-          DEFAULT: '#0F172A',
-          dark: '#020617',
-          light: '#1E293B',
+          DEFAULT: '#06132D', // Deep logo navy
+          dark: '#020B1C',
+          light: '#0A1E46',
         }
       }
     },
   },
   plugins: [],
 }
-

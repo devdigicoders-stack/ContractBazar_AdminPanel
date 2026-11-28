@@ -360,7 +360,7 @@ export default function Categories() {
           </button>
           <button
             onClick={handleAddCategory}
-            className="bg-primary hover:bg-orange-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center gap-2 whitespace-nowrap transition-all"
+            className="bg-primary hover:bg-primary-dark text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center gap-2 whitespace-nowrap transition-all"
           >
             <FiPlus size={16} className="shrink-0" />
             <span className="whitespace-nowrap">{t('addCategoryBtn')}</span>
@@ -417,7 +417,7 @@ export default function Categories() {
                           />
                         ) : null}
                         <div
-                          className="w-9 h-9 rounded-lg bg-orange-50 text-primary flex items-center justify-center font-bold text-xs shrink-0"
+                          className="w-9 h-9 rounded-lg bg-blue-50 text-primary flex items-center justify-center font-bold text-xs shrink-0"
                           style={{ display: cat.image || cat.icon ? 'none' : 'flex' }}
                         >
                           {cat.name.substring(0, 2).toUpperCase()}
@@ -425,7 +425,7 @@ export default function Categories() {
                         <div>
                           <p className="font-bold text-xs text-slate-900">{cat.name}</p>
                           {cat.hindiName && (
-                            <p className="text-[11px] text-orange-600 font-medium">{cat.hindiName}</p>
+                            <p className="text-[11px] text-blue-600 font-medium">{cat.hindiName}</p>
                           )}
                           {cat.description && (
                             <p className="text-[10px] text-slate-400 max-w-xs truncate">{cat.description}</p>
@@ -442,8 +442,8 @@ export default function Categories() {
                     </Td>
 
                     {/* Commission Rate */}
-                    <Td fontWeight="bold" fontSize="13px" color="orange.600">
-                      <span className="px-2 py-0.5 bg-orange-50 text-primary rounded-md border border-orange-200">
+                    <Td fontWeight="bold" fontSize="13px" color="blue.600">
+                      <span className="px-2 py-0.5 bg-blue-50 text-primary rounded-md border border-blue-200">
                         {cat.commissionType === 'percentage' ? `${cat.commissionRate}%` : `₹${cat.commissionRate}`}
                       </span>
                     </Td>

@@ -124,7 +124,7 @@ export default function Commissions() {
             <span className="px-3 py-1 text-[11px] font-bold bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 uppercase tracking-wider">
               {t('navCommissions')}
             </span>
-            <span className="flex items-center gap-1.5 text-xs text-orange-400 font-semibold bg-orange-500/10 px-2.5 py-0.5 rounded-full border border-orange-500/20">
+            <span className="flex items-center gap-1.5 text-xs text-blue-400 font-semibold bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               {t('liveSystem')}
             </span>
@@ -181,7 +181,7 @@ export default function Commissions() {
         <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('cardGrossSales')}</span>
-            <div className="w-10 h-10 rounded-xl bg-orange-50 text-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center">
               <FiShoppingBag size={20} />
             </div>
           </div>

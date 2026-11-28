@@ -76,7 +76,7 @@ export default function Orders() {
           <p><strong>${t('lblItems')}</strong> ${order.items}</p>
           <p><strong>${t('lblSiteAddress')}</strong> ${order.siteAddress || 'N/A'}</p>
           <p><strong>${t('lblDriver')}</strong> ${order.driver || t('notAssignedYet')}</p>
-          <p><strong>${t('lblDeliveryOtp')}</strong> <span style="font-family: monospace; font-weight: bold; color: #E65100;">${order.deliveryOtp || '4826'}</span></p>
+          <p><strong>${t('lblDeliveryOtp')}</strong> <span style="font-family: monospace; font-weight: bold; color: #0052CC;">${order.deliveryOtp || '4826'}</span></p>
           <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;">
           <p><strong>${t('lblTotalOrderAmount')}</strong> ₹${order.totalAmount?.toLocaleString()}</p>
           <p><strong>${t('lblAdminCommission')}</strong> ₹${order.adminCommission || 0}</p>
@@ -87,7 +87,7 @@ export default function Orders() {
       showCancelButton: true,
       cancelButtonText: t('close'),
       confirmButtonText: t('updateOrderStatusTitle'),
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
     }).then((result) => {
       if (result.isConfirmed) {
@@ -110,7 +110,7 @@ export default function Orders() {
       },
       inputValue: order.status,
       showCancelButton: true,
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
       confirmButtonText: t('update'),
       cancelButtonText: t('cancel'),
@@ -186,7 +186,7 @@ export default function Orders() {
         </div>
       `,
       showCancelButton: true,
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
       confirmButtonText: t('save'),
       cancelButtonText: t('cancel'),
@@ -240,7 +240,7 @@ export default function Orders() {
         <div className="flex items-center gap-2 self-start">
           <button
             onClick={handleCreateOrderModal}
-            className="px-4 py-2 bg-primary hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
           >
             <FiPlus size={16} />
             <span>{t('createOrderBtn')}</span>

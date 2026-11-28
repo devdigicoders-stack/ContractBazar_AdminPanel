@@ -186,7 +186,7 @@ export default function Settings() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-xl shadow-slate-900/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 text-[11px] font-bold bg-primary/20 text-orange-400 rounded-full border border-primary/30 uppercase tracking-wider">
+            <span className="px-3 py-1 text-[11px] font-bold bg-primary/20 text-blue-300 rounded-full border border-primary/30 uppercase tracking-wider">
               {t('navSettings')}
             </span>
             <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
@@ -203,7 +203,7 @@ export default function Settings() {
         <button
           onClick={handleSave}
           disabled={saving || loading}
-          className="px-5 py-3 bg-gradient-to-r from-primary to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-primary/30 flex items-center gap-2 self-start transition-all disabled:opacity-50"
+          className="px-5 py-3 bg-gradient-to-r from-primary to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-xs rounded-xl shadow-lg shadow-primary/30 flex items-center gap-2 self-start transition-all disabled:opacity-50"
         >
           <FiSave size={16} />
           <span>{saving ? t('savingSettings') : t('saveSettingsBtn')}</span>
@@ -474,7 +474,7 @@ export default function Settings() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 bg-primary hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
               >
                 <FiSave size={15} />
                 <span>{saving ? t('savingSettings') : t('saveSettingsBtn')}</span>
@@ -587,7 +587,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={passwordLoading}
-                  className="px-6 py-2.5 bg-primary hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
                 >
                   <FiCheckCircle size={15} />
                   <span>{passwordLoading ? t('changingPassword') : t('btnChangePassword')}</span>
@@ -599,13 +599,13 @@ export default function Settings() {
         {/* TAB 6: PUSH NOTIFICATIONS TESTING FOR ALL 3 APPS */}
         {activeTab === 'notifications' && (
           <div className="max-w-2xl">
-            <div className="flex items-center gap-3 mb-6 p-4 bg-orange-50 rounded-2xl border border-orange-200 text-orange-900">
+            <div className="flex items-center gap-3 mb-6 p-4 bg-blue-50 rounded-2xl border border-blue-200 text-blue-900">
               <FiBell size={24} className="text-primary flex-shrink-0" />
               <div>
                 <h4 className="font-bold text-sm">
                   {isEnglish ? 'Live Push Notification Testing Hub' : 'लाइव पुश नोटिफिकेशन टेस्टिंग हब'}
                 </h4>
-                <p className="text-xs text-orange-700 mt-0.5">
+                <p className="text-xs text-blue-700 mt-0.5">
                   {isEnglish
                     ? 'Send instant live push notifications to Customer App, Vendor App, or Delivery App to verify device delivery.'
                     : 'Customer, Vendor या Delivery App पर सीधे लाइव नोटिफिकेशन भेजकर चेक करें कि मोबाइल पर नोटिफिकेशन पहुंच रहा है या नहीं।'}
@@ -699,7 +699,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={testNotifLoading}
-                  className="px-6 py-3 bg-gradient-to-r from-primary to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-primary/30 flex items-center gap-2 transition-all disabled:opacity-50"
+                  className="px-6 py-3 bg-gradient-to-r from-primary to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-xs rounded-xl shadow-lg shadow-primary/30 flex items-center gap-2 transition-all disabled:opacity-50"
                 >
                   <FiSend size={15} />
                   <span>{testNotifLoading ? (isEnglish ? 'Sending Push...' : 'भेजा जा रहा है...') : (isEnglish ? 'Send Live Notification Now' : 'लाइव पुश नोटिफिकेशन भेजें')}</span>

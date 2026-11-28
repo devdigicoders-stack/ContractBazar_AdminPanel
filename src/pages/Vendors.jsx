@@ -229,7 +229,7 @@ export default function Vendors() {
         </div>
       `,
       showCancelButton: true,
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
       confirmButtonText: t('update'),
       cancelButtonText: t('cancel'),
@@ -275,7 +275,7 @@ export default function Vendors() {
       html: `
         <div style="text-align: left; font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
           <label><b>${isEnglish ? 'Select Material Category (From Database):' : 'कैटेगरी चुनें (डेटाबेस से डायनामिक):'}</b></label>
-          <select id="swal-category" class="swal2-input" style="margin: 0; width: 100%; font-weight: bold; color: #E65100;">
+          <select id="swal-category" class="swal2-input" style="margin: 0; width: 100%; font-weight: bold; color: #0052CC;">
             ${categoryOptionsHtml}
           </select>
 
@@ -293,7 +293,7 @@ export default function Vendors() {
         </div>
       `,
       showCancelButton: true,
-      confirmButtonColor: '#E65100',
+      confirmButtonColor: '#0052CC',
       cancelButtonColor: '#64748b',
       confirmButtonText: t('save'),
       cancelButtonText: t('cancel'),
@@ -345,7 +345,7 @@ export default function Vendors() {
         <div className="flex items-center gap-2 self-start">
           <button
             onClick={handleAddNewVendorModal}
-            className="px-4 py-2 bg-primary hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
           >
             <FiPlus size={16} />
             <span>{t('addVendorBtn')}</span>
@@ -462,7 +462,7 @@ export default function Vendors() {
                         <div className="flex flex-wrap gap-1 mt-1">
                           {vendor.businessCategories && vendor.businessCategories.length > 0 ? (
                             vendor.businessCategories.map((c, i) => (
-                              <span key={i} className="inline-block px-2 py-0.5 bg-orange-50 text-primary border border-orange-200/60 rounded text-[10px] font-bold">
+                              <span key={i} className="inline-block px-2 py-0.5 bg-blue-50 text-primary border border-blue-200/60 rounded text-[10px] font-bold">
                                 {c}
                               </span>
                             ))

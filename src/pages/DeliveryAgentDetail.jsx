@@ -201,7 +201,7 @@ export default function DeliveryAgentDetail() {
               Owner: {vendor?.ownerName || 'N/A'} • Contact: {vendor?.contactNumber || 'N/A'} • Location: {vendor?.fullShopAddress || driver.city || 'Lucknow'}
             </Text>
           </Box>
-          <Badge colorScheme="orange" fontSize="13px" px={3} py={1} borderRadius="8px">
+          <Badge colorScheme="blue" fontSize="13px" px={3} py={1} borderRadius="8px">
             Operating in {driver.city || 'Lucknow, UP'}
           </Badge>
         </Flex>
