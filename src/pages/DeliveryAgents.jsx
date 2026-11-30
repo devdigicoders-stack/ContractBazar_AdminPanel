@@ -162,10 +162,10 @@ export default function DeliveryAgents() {
                   <Th color="slate.500" fontSize="11px">{t('colDriverName')}</Th>
                   <Th color="slate.500" fontSize="11px">{t('colVehicleType')}</Th>
                   <Th color="slate.500" fontSize="11px">{t('colVehiclePlate')}</Th>
-                  <Th color="slate.500" fontSize="11px">{t('colLicenseNo')}</Th>
+                  <Th color="slate.500" fontSize="11px">{isEnglish ? 'Employment' : 'रोजगार मॉडल'}</Th>
                   <Th color="slate.500" fontSize="11px">{t('colTripsRating')}</Th>
                   <Th color="slate.500" fontSize="11px">{t('colDutyStatus')}</Th>
-                  <Th color="slate.500" fontSize="11px">{isEnglish ? 'Location / City' : 'लोकेशन / शहर'}</Th>
+                  <Th color="slate.500" fontSize="11px">{isEnglish ? 'Vendor / Bhattha' : 'सम्बद्ध भट्ठा / स्टोर'}</Th>
                   <Th color="slate.500" fontSize="11px" textAlign="right">{isEnglish ? 'Live Track' : 'लाइव ट्रैक'}</Th>
                 </Tr>
               </Thead>
@@ -183,15 +183,23 @@ export default function DeliveryAgents() {
                     </Td>
 
                     <Td fontSize="12px" fontWeight="semibold" color="slate.700">
-                      {driver.vehicleType}
+                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md font-bold text-[11px]">
+                        {driver.vehicleType || 'Three-Wheeler / Thela'}
+                      </span>
                     </Td>
 
                     <Td fontSize="12px" fontFamily="monospace" fontWeight="bold" color="primary">
-                      {driver.vehicleNumber}
+                      {driver.vehicleNumber && driver.vehicleNumber.trim().length > 0 ? (
+                        driver.vehicleNumber
+                      ) : (
+                        <span className="text-slate-400 font-sans text-xs font-normal">लोकल / ठेला (No Plate)</span>
+                      )}
                     </Td>
 
-                    <Td fontSize="11px" fontFamily="monospace" color="slate.600">
-                      {driver.drivingLicenseNumber}
+                    <Td fontSize="11px">
+                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded font-semibold text-[11px]">
+                        भट्ठा कर्मचारी (Salaried)
+                      </span>
                     </Td>
 
                     <Td>
@@ -213,10 +221,9 @@ export default function DeliveryAgents() {
                       </span>
                     </Td>
 
-                    <Td fontSize="12px" color="slate.600">
-                      <span className="flex items-center gap-1">
-                        <FiMapPin size={11} className="text-slate-400" />
-                        <span>{driver.city || 'Lucknow'}, {driver.state || 'UP'}</span>
+                    <Td fontSize="12px" color="slate.700" fontWeight="medium">
+                      <span className="truncate max-w-[150px] block" title={driver.vendorName}>
+                        {driver.vendorName || (isEnglish ? 'Vendor Staff' : 'भट्ठा स्टाफ')}
                       </span>
                     </Td>
 
@@ -294,11 +301,15 @@ export default function DeliveryAgents() {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">{t('colVehiclePlate')}</span>
-                <span className="font-mono font-bold text-slate-900">{selectedDriver.vehicleNumber}</span>
+                <span className="font-mono font-bold text-slate-900">
+                  {selectedDriver.vehicleNumber && selectedDriver.vehicleNumber.trim().length > 0
+                    ? selectedDriver.vehicleNumber
+                    : 'लोकल / ठेला (No Plate)'}
+                </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">{t('colLicenseNo')}</span>
-                <span className="font-mono font-bold text-slate-900">{selectedDriver.drivingLicenseNumber}</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">{isEnglish ? 'Employment' : 'रोजगार मॉडल'}</span>
+                <span className="font-bold text-emerald-700">भट्ठा मासिक कर्मचारी (Salaried)</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">{isEnglish ? 'Duty Status' : 'ड्यूटी स्थिति'}</span>

@@ -110,11 +110,14 @@ export default function DeliveryAgentDetail() {
                 {driver.isOnline ? 'Active / Online' : 'Offline'}
               </Badge>
               <Badge colorScheme="blue" px={2.5} py={0.5} borderRadius="full" fontSize="12px">
-                {driver.vehicleType || 'Tractor-Trolley'}
+                {driver.vehicleType || 'Three-Wheeler / Thela'}
+              </Badge>
+              <Badge colorScheme="purple" px={2.5} py={0.5} borderRadius="full" fontSize="12px">
+                Vendor Staff (Salaried)
               </Badge>
             </Flex>
             <Text fontSize="13px" color="#64748B" mt={0.5}>
-              Mobile: {driver.phone} • Plate No: {driver.vehicleNumber} • DL: {driver.drivingLicenseNumber || 'N/A'}
+              Mobile: +91 {driver.phone} • Vehicle: {driver.vehicleType || 'Three-Wheeler / Thela'} {driver.vehicleNumber && driver.vehicleNumber.trim().length > 0 ? `(${driver.vehicleNumber})` : '(लोकल / ठेला - No Plate)'}
             </Text>
           </Box>
         </Flex>
@@ -174,15 +177,15 @@ export default function DeliveryAgentDetail() {
         <Box bg="white" p={4} borderRadius="12px" boxShadow="sm" border="1px solid #E2E8F0">
           <Flex align="center" justify="space-between" mb={1}>
             <Text fontSize="12px" fontWeight="600" color="#64748B">
-              Driver Earnings
+              Employment Model
             </Text>
             <FiDollarSign color="#16A34A" />
           </Flex>
-          <Text fontSize="22px" fontWeight="800" color="#0F172A">
-            ₹{(stats.totalDriverEarnings || 0).toLocaleString('en-IN')}
+          <Text fontSize="18px" fontWeight="800" color="#16A34A">
+            Vendor Staff
           </Text>
-          <Text fontSize="11px" color="#16A34A" mt={1}>
-            From Delivery Charges
+          <Text fontSize="11px" color="#64748B" mt={1}>
+            Salaried (No Commissions)
           </Text>
         </Box>
       </SimpleGrid>
@@ -227,7 +230,7 @@ export default function DeliveryAgentDetail() {
                   <Th>Site Delivery Address</Th>
                   <Th>Items Carried</Th>
                   <Th>Order Value</Th>
-                  <Th>Driver Trip Fee</Th>
+                  <Th>Delivery Charge</Th>
                   <Th>Status</Th>
                   <Th>Date</Th>
                 </Tr>
