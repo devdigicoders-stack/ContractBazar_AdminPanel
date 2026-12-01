@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Table, 
   Thead, 
@@ -29,19 +30,22 @@ import { useLanguage } from '../context/LanguageContext';
 
 export default function Orders() {
   const { t, isEnglish } = useLanguage();
+  const [searchParams] = useSearchParams();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const prevQueryRef = useRef(searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(1);
   const itemsPerPage = 8;
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (overrideSearch) => {
     try {
       setLoading(true);
+      const effectiveSearch = typeof overrideSearch === 'string' ? overrideSearch : searchTerm;
       const res = await adminPanelApi.getOrders({
         status: statusFilter,
-        search: searchTerm,
+        search: effectiveSearch,
       });
       if (res.success) {
         setOrders(res.orders || []);
@@ -57,6 +61,16 @@ export default function Orders() {
   useEffect(() => {
     fetchOrders();
   }, [statusFilter]);
+
+  useEffect(() => {
+    const q = searchParams.get('search') ?? '';
+    if (q !== prevQueryRef.current) {
+      prevQueryRef.current = q;
+      setSearchTerm(q);
+      setPage(1);
+      fetchOrders(q);
+    }
+  }, [searchParams]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

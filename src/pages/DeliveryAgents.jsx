@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Table, 
   Thead, 
@@ -30,21 +30,24 @@ import { useLanguage } from '../context/LanguageContext';
 
 export default function DeliveryAgents() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, isEnglish } = useLanguage();
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const prevQueryRef = useRef(searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedDriver, setSelectedDriver] = useState(null);
   const [page, setPage] = useState(1);
   const itemsPerPage = 8;
 
-  const fetchDrivers = async () => {
+  const fetchDrivers = async (overrideSearch) => {
     try {
       setLoading(true);
+      const effectiveSearch = typeof overrideSearch === 'string' ? overrideSearch : searchTerm;
       const res = await adminPanelApi.getDrivers({
         status: statusFilter,
-        search: searchTerm,
+        search: effectiveSearch,
       });
       if (res.success) {
         setDrivers(res.drivers || []);
@@ -60,6 +63,16 @@ export default function DeliveryAgents() {
   useEffect(() => {
     fetchDrivers();
   }, [statusFilter]);
+
+  useEffect(() => {
+    const q = searchParams.get('search') ?? '';
+    if (q !== prevQueryRef.current) {
+      prevQueryRef.current = q;
+      setSearchTerm(q);
+      setPage(1);
+      fetchDrivers(q);
+    }
+  }, [searchParams]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

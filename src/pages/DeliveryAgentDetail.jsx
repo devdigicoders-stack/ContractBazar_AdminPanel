@@ -201,13 +201,115 @@ export default function DeliveryAgentDetail() {
               </Text>
             </Flex>
             <Text fontSize="13px" color="#64748B">
-              Owner: {vendor?.ownerName || 'N/A'} • Contact: {vendor?.contactNumber || 'N/A'} • Location: {vendor?.fullShopAddress || driver.city || 'Lucknow'}
+              Owner: {vendor?.ownerFullName || vendor?.ownerName || 'N/A'} • Contact: {vendor?.mobileNumber || vendor?.contactNumber || 'N/A'} • Location: {vendor?.fullShopAddress || driver.city || 'Not specified'}
             </Text>
           </Box>
           <Badge colorScheme="blue" fontSize="13px" px={3} py={1} borderRadius="8px">
-            Operating in {driver.city || 'Lucknow, UP'}
+            {driver.city || vendor?.cityTown ? `Operating in ${driver.city || vendor?.cityTown}` : 'Operating Area Not Set'}
           </Badge>
         </Flex>
+      </Box>
+
+      {/* Bank Details & Withdrawal Payout Requests */}
+      <Box bg="white" borderRadius="16px" boxShadow="sm" border="1px solid #E2E8F0" p={5} mb={6}>
+        <Flex justify="space-between" align="center" flexWrap="wrap" gap={3} mb={3}>
+          <Box>
+            <Text fontSize="16px" fontWeight="800" color="#0F172A">
+              Driver Earnings, Bank & Payout Requests
+            </Text>
+            <Text fontSize="12px" color="#64748B">
+              {driver.bankDetails?.accountNumber
+                ? `Bank: ${driver.bankDetails.bankName || 'N/A'} • A/C: ${driver.bankDetails.accountNumber} (${driver.bankDetails.ifscCode || ''})`
+                : driver.bankDetails?.upiId
+                ? `UPI ID: ${driver.bankDetails.upiId}`
+                : 'Driver has not linked bank/UPI details yet.'}
+            </Text>
+          </Box>
+          <Flex gap={3} align="center">
+            <Badge colorScheme="green" px={3} py={1} borderRadius="8px">
+              Total Trip Fees: ₹{Number(stats.totalDriverEarnings || 0).toLocaleString()}
+            </Badge>
+            <Badge colorScheme="purple" px={3} py={1} borderRadius="8px">
+              Withdrawn: ₹{Number(driver.withdrawnAmount || 0).toLocaleString()}
+            </Badge>
+          </Flex>
+        </Flex>
+
+        {Array.isArray(driver.payoutRequests) && driver.payoutRequests.length > 0 ? (
+          <Box overflowX="auto">
+            <Table variant="simple" size="sm">
+              <Thead bg="#F8FAFC">
+                <Tr>
+                  <Th>Request ID</Th>
+                  <Th>Amount</Th>
+                  <Th>Requested At</Th>
+                  <Th>Status</Th>
+                  <Th>Action</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {driver.payoutRequests.map((req) => (
+                  <Tr key={req.requestId}>
+                    <Td fontWeight="700">{req.requestId}</Td>
+                    <Td fontWeight="800" color="green.600">₹{Number(req.amount || 0).toLocaleString()}</Td>
+                    <Td fontSize="12px">{req.requestedAt ? new Date(req.requestedAt).toLocaleDateString() : 'N/A'}</Td>
+                    <Td>
+                      <Badge colorScheme={req.status === 'Settled' ? 'green' : req.status === 'Approved' ? 'blue' : 'yellow'}>
+                        {req.status}
+                      </Badge>
+                    </Td>
+                    <Td>
+                      {req.status !== 'Settled' ? (
+                        <Flex gap={2}>
+                          {req.status === 'Pending' && (
+                            <Button
+                              size="xs"
+                              colorScheme="blue"
+                              onClick={async () => {
+                                try {
+                                  const r = await adminPanelApi.updateDriverPayoutStatus(driver._id, req.requestId, { status: 'Approved' });
+                                  if (r.success) {
+                                    toast.success(r.message);
+                                    fetchDriverDetail();
+                                  }
+                                } catch (e) {
+                                  toast.error(e.message || 'Failed');
+                                }
+                              }}
+                            >
+                              Approve
+                            </Button>
+                          )}
+                          <Button
+                            size="xs"
+                            colorScheme="green"
+                            onClick={async () => {
+                              try {
+                                const r = await adminPanelApi.updateDriverPayoutStatus(driver._id, req.requestId, { status: 'Settled' });
+                                if (r.success) {
+                                  toast.success(r.message);
+                                  fetchDriverDetail();
+                                }
+                              } catch (e) {
+                                toast.error(e.message || 'Failed');
+                              }
+                            }}
+                          >
+                            Mark Settled
+                          </Button>
+                        </Flex>
+                      ) : (
+                        <Text fontSize="11px" color="green.600" fontWeight="700">Paid & Settled</Text>
+                      )}
+                    </Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </Box>
+        ) : (
+          <Text fontSize="12px" color="#94A3B8">No withdrawal requests submitted by this driver yet.</Text>
+        )}
       </Box>
 
       {/* Assigned Orders Table */}

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Table, 
   Thead, 
@@ -37,11 +37,13 @@ import { useLanguage } from '../context/LanguageContext';
 
 export default function Vendors() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, isEnglish } = useLanguage();
   const [vendors, setVendors] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const prevQueryRef = useRef(searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [page, setPage] = useState(1);
@@ -61,13 +63,14 @@ export default function Vendors() {
   };
 
   // Load Vendors dynamically matching category and status
-  const fetchVendors = async () => {
+  const fetchVendors = async (overrideSearch) => {
     try {
       setLoading(true);
+      const effectiveSearch = typeof overrideSearch === 'string' ? overrideSearch : searchTerm;
       const res = await adminPanelApi.getVendors({
         status: statusFilter,
         category: categoryFilter,
-        search: searchTerm,
+        search: effectiveSearch,
       });
       if (res.success) {
         setVendors(res.vendors || []);
@@ -87,6 +90,16 @@ export default function Vendors() {
   useEffect(() => {
     fetchVendors();
   }, [statusFilter, categoryFilter]);
+
+  useEffect(() => {
+    const q = searchParams.get('search') ?? '';
+    if (q !== prevQueryRef.current) {
+      prevQueryRef.current = q;
+      setSearchTerm(q);
+      setPage(1);
+      fetchVendors(q);
+    }
+  }, [searchParams]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -493,7 +506,7 @@ export default function Vendors() {
                       </p>
                       <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
                         <FiMapPin size={10} />
-                        <span>{vendor.district || vendor.cityTown || (isEnglish ? 'Lucknow' : 'लखनऊ')} - {vendor.pincode}</span>
+                        <span>{vendor.district || vendor.cityTown || 'N/A'}{vendor.pincode ? ` - ${vendor.pincode}` : ''}</span>
                       </p>
                     </Td>
 

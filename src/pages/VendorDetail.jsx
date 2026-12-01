@@ -663,7 +663,7 @@ export default function VendorDetail() {
                     </Flex>
                     <Flex justify="space-between">
                       <Text color="#64748B">City / District:</Text>
-                      <Text fontWeight="600">{vendor.cityTown || 'Lucknow'}</Text>
+                      <Text fontWeight="600">{vendor.cityTown || vendor.district || 'N/A'}</Text>
                     </Flex>
                     <Flex justify="space-between">
                       <Text color="#64748B">Business Categories:</Text>

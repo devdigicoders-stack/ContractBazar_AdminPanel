@@ -12,6 +12,8 @@ import DeliveryAgents from './pages/DeliveryAgents';
 import DeliveryAgentDetail from './pages/DeliveryAgentDetail';
 import VendorDetail from './pages/VendorDetail';
 import Commissions from './pages/Commissions';
+import BulkOffers from './pages/BulkOffers';
+import SupportTickets from './pages/SupportTickets';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -100,6 +102,8 @@ export default function App() {
               <Route path="/delivery-agents" element={<ProtectedLayout><DeliveryAgents /></ProtectedLayout>} />
               <Route path="/delivery-agents/:id" element={<ProtectedLayout><DeliveryAgentDetail /></ProtectedLayout>} />
               <Route path="/commissions" element={<ProtectedLayout><Commissions /></ProtectedLayout>} />
+              <Route path="/bulk-offers" element={<ProtectedLayout><BulkOffers /></ProtectedLayout>} />
+              <Route path="/tickets" element={<ProtectedLayout><SupportTickets /></ProtectedLayout>} />
               <Route path="/settings" element={<ProtectedLayout><Settings /></ProtectedLayout>} />
 
               {/* Catch-all redirect to / */}

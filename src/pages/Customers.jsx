@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Table,
   Thead,
@@ -48,10 +49,16 @@ import { useLanguage } from '../context/LanguageContext';
 
 export default function Customers() {
   const { t, isEnglish } = useLanguage();
+  const [searchParams] = useSearchParams();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q !== null) setSearchTerm(q);
+  }, [searchParams]);
   const [userTypeFilter, setUserTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(1);
@@ -849,7 +856,7 @@ export default function Customers() {
                             </p>
                           )}
                           <p className="text-[11px] text-slate-500">
-                            {site.city || 'Lucknow'}, {site.state || 'Uttar Pradesh'} {site.pincode ? `- ${site.pincode}` : ''}
+                            {[site.city, site.state].filter(Boolean).join(', ') || 'Location N/A'} {site.pincode ? `- ${site.pincode}` : ''}
                           </p>
                           {(site.contactName || site.contactPhone) && (
                             <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-200">

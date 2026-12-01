@@ -81,12 +81,8 @@ export default function Dashboard() {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // Dynamic Highcharts options supporting both languages
-  const weekDaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const weekDaysHi = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
-  const localizedCategories = chartData.categories.map((c, i) => {
-    return isEnglish ? (weekDaysEn[i] || c) : (weekDaysHi[i] || c);
-  });
+  // Dynamic Highcharts categories directly from backend rolling 7-day dates
+  const localizedCategories = chartData.categories || [];
 
   const revenueChartOptions = {
     chart: {

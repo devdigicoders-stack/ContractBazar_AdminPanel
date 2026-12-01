@@ -270,6 +270,68 @@ export const adminPanelApi = {
     });
   },
 
+  // Bulk Offers & Quote Requests
+  getBulkOffers: async () => {
+    return await apiRequest('/admin/panel/bulk-offers');
+  },
+
+  createBulkOffer: async (offerData) => {
+    return await apiRequest('/admin/panel/bulk-offers', {
+      method: 'POST',
+      body: JSON.stringify(offerData),
+    });
+  },
+
+  updateBulkOffer: async (id, offerData) => {
+    return await apiRequest(`/admin/panel/bulk-offers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(offerData),
+    });
+  },
+
+  deleteBulkOffer: async (id) => {
+    return await apiRequest(`/admin/panel/bulk-offers/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  getBulkQuotes: async () => {
+    return await apiRequest('/admin/panel/bulk-quotes');
+  },
+
+  updateBulkQuoteStatus: async (id, quoteData) => {
+    return await apiRequest(`/admin/panel/bulk-quotes/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(quoteData),
+    });
+  },
+
+  // Support Tickets (Customer & Vendor Disputes)
+  getSupportTickets: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await apiRequest(`/admin/panel/tickets${query ? `?${query}` : ''}`);
+  },
+
+  updateSupportTicketStatus: async (id, ticketData) => {
+    return await apiRequest(`/admin/panel/tickets/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify(ticketData),
+    });
+  },
+
+  // Driver Payout Settlement
+  updateDriverPayoutStatus: async (driverId, requestId, payload) => {
+    return await apiRequest(`/admin/panel/drivers/${driverId}/payouts/${requestId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // Live Admin Header Alerts
+  getAlerts: async () => {
+    return await apiRequest('/admin/panel/alerts');
+  },
+
   // Test FCM Push Notification to Customer / Vendor / Delivery apps
   sendTestFcm: async ({ appType, phone, token, title, body }) => {
     return await apiRequest('/test/fcm', {

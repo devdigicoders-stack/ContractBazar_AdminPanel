@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   FiHome, 
@@ -9,6 +9,8 @@ import {
   FiTruck, 
   FiDollarSign, 
   FiSettings, 
+  FiTag,
+  FiLifeBuoy,
   FiLogOut,
   FiBell,
   FiSearch,
@@ -19,12 +21,50 @@ import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { adminPanelApi } from '../services/api';
 
 export default function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
+  const [searchMenuOpen, setSearchMenuOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [alertsData, setAlertsData] = useState({
+    totalAlerts: 0,
+    alerts: {
+      pendingVendorsCount: 0,
+      openTicketsCount: 0,
+      pendingQuotesCount: 0,
+      pendingPayoutDriversCount: 0,
+      newOrdersCount: 0,
+    },
+  });
   const navigate = useNavigate();
   const { admin, logout } = useAuth();
   const { setLanguage, t, isEnglish } = useLanguage();
+
+  const fetchAlerts = useCallback(async () => {
+    try {
+      const res = await adminPanelApi.getAlerts();
+      if (res?.success) {
+        setAlertsData({
+          totalAlerts: Number(res.totalAlerts || 0),
+          alerts: res.alerts || {},
+        });
+      }
+    } catch (_) {}
+  }, []);
+
+  useEffect(() => {
+    fetchAlerts();
+    const timer = setInterval(fetchAlerts, 30000);
+    return () => clearInterval(timer);
+  }, [fetchAlerts]);
+
+  const handleGlobalSearchNavigate = (targetPath) => {
+    const q = headerSearch.trim();
+    setSearchMenuOpen(false);
+    navigate(q ? `${targetPath}?search=${encodeURIComponent(q)}` : targetPath);
+  };
 
   const handleLogout = () => {
     Swal.fire({
@@ -51,7 +91,9 @@ export default function Layout({ children }) {
     { to: '/vendors', label: t('navVendors'), icon: FiUsers },
     { to: '/orders', label: t('navOrders'), icon: FiShoppingBag },
     { to: '/categories', label: t('navCategories'), icon: FiLayers },
+    { to: '/bulk-offers', label: isEnglish ? 'Bulk Offers & Quotes' : 'बल्क ऑफ़र्स & कोट्स', icon: FiTag },
     { to: '/delivery-agents', label: t('navDrivers'), icon: FiTruck },
+    { to: '/tickets', label: isEnglish ? 'Support & Tickets' : 'सपोर्ट और टिकट्स', icon: FiLifeBuoy },
     { to: '/commissions', label: t('navCommissions'), icon: FiDollarSign },
     { to: '/settings', label: t('navSettings'), icon: FiSettings },
   ];
@@ -160,12 +202,60 @@ export default function Layout({ children }) {
               <FiMenu size={22} />
             </button>
             <div className="relative hidden sm:block w-72">
-              <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
-              <input 
-                type="text"
-                placeholder={isEnglish ? "Search order, vendor, category..." : "सर्च आर्डर, वेंडर, कैटेगरी..."}
-                className="w-full bg-slate-100 pl-10 pr-4 py-2 text-xs rounded-xl border border-transparent focus:bg-white focus:border-primary focus:outline-none transition-all"
-              />
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = headerSearch.trim();
+                  if (!q) return;
+                  if (/^TKT/i.test(q)) {
+                    handleGlobalSearchNavigate('/tickets');
+                  } else if (/^ORD/i.test(q)) {
+                    handleGlobalSearchNavigate('/orders');
+                  } else {
+                    setSearchMenuOpen(true);
+                  }
+                }}
+              >
+                <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+                <input
+                  type="text"
+                  value={headerSearch}
+                  onChange={(e) => {
+                    setHeaderSearch(e.target.value);
+                    setSearchMenuOpen(e.target.value.trim().length > 0);
+                  }}
+                  onFocus={() => {
+                    if (headerSearch.trim()) setSearchMenuOpen(true);
+                  }}
+                  placeholder={isEnglish ? "Search order, vendor, ticket..." : "सर्च आर्डर, वेंडर, टिकट..."}
+                  className="w-full bg-slate-100 pl-10 pr-4 py-2 text-xs rounded-xl border border-transparent focus:bg-white focus:border-primary focus:outline-none transition-all"
+                />
+              </form>
+
+              {searchMenuOpen && headerSearch.trim() && (
+                <div className="absolute left-0 right-0 top-11 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1.5 text-xs">
+                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase text-slate-400">
+                    {isEnglish ? `Search "${headerSearch.trim()}" in:` : `"${headerSearch.trim()}" यहाँ खोजें:`}
+                  </div>
+                  {[
+                    { label: isEnglish ? 'Orders' : 'ऑर्डर्स', path: '/orders' },
+                    { label: isEnglish ? 'Vendors / Bhattha' : 'वेंडर्स / भट्ठा', path: '/vendors' },
+                    { label: isEnglish ? 'Customers / Builders' : 'कस्टमर्स', path: '/customers' },
+                    { label: isEnglish ? 'Delivery Drivers' : 'डिलीवरी ड्राइवर्स', path: '/delivery-agents' },
+                    { label: isEnglish ? 'Support Tickets' : 'सपोर्ट टिकट्स', path: '/tickets' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.path}
+                      type="button"
+                      onClick={() => handleGlobalSearchNavigate(opt.path)}
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 flex items-center justify-between cursor-pointer"
+                    >
+                      <span>{opt.label}</span>
+                      <span className="text-[10px] text-primary font-bold">Go →</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -198,14 +288,98 @@ export default function Layout({ children }) {
 
             <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
-            {/* Notification Bell */}
-            <button 
-              onClick={() => toast(isEnglish ? 'No new system alerts' : 'कोई नया अलर्ट नहीं है', { icon: '🔔' })}
-              className="relative p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <FiBell size={19} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FFC107] rounded-full ring-2 ring-white"></span>
-            </button>
+            {/* Live Notification Bell */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setAlertsOpen((prev) => !prev);
+                  fetchAlerts();
+                }}
+                className="relative p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <FiBell size={19} />
+                {alertsData.totalAlerts > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+                    {alertsData.totalAlerts > 99 ? '99+' : alertsData.totalAlerts}
+                  </span>
+                )}
+              </button>
+
+              {alertsOpen && (
+                <div className="absolute right-0 top-12 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-3 text-xs">
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                    <span className="font-extrabold text-slate-900">
+                      {isEnglish ? 'Live Action Alerts' : 'लाइव सिस्टम अलर्ट्स'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAlertsOpen(false)}
+                      className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <FiX size={15} />
+                    </button>
+                  </div>
+
+                  {alertsData.totalAlerts === 0 ? (
+                    <p className="py-4 text-center text-slate-400 font-medium">
+                      {isEnglish ? 'All caught up! No pending actions.' : 'कोई पेंडिंग एक्शन नहीं है।'}
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {[
+                        {
+                          count: alertsData.alerts?.pendingVendorsCount || 0,
+                          label: isEnglish ? 'Pending Vendor KYCs' : 'पेंडिंग वेंडर KYC',
+                          to: '/vendors',
+                          badgeClass: 'bg-amber-100 text-amber-800',
+                        },
+                        {
+                          count: alertsData.alerts?.openTicketsCount || 0,
+                          label: isEnglish ? 'Open Support Tickets' : 'ओपन सपोर्ट टिकट्स',
+                          to: '/tickets',
+                          badgeClass: 'bg-red-100 text-red-700',
+                        },
+                        {
+                          count: alertsData.alerts?.pendingQuotesCount || 0,
+                          label: isEnglish ? 'Pending Bulk Quotes' : 'पेंडिंग बल्क कोट्स',
+                          to: '/bulk-offers',
+                          badgeClass: 'bg-purple-100 text-purple-700',
+                        },
+                        {
+                          count: alertsData.alerts?.pendingPayoutDriversCount || 0,
+                          label: isEnglish ? 'Driver Payout Requests' : 'ड्राइवर पेआउट अनुरोध',
+                          to: '/delivery-agents',
+                          badgeClass: 'bg-emerald-100 text-emerald-700',
+                        },
+                        {
+                          count: alertsData.alerts?.newOrdersCount || 0,
+                          label: isEnglish ? 'New Incoming Orders' : 'नए ऑर्डर्स',
+                          to: '/orders',
+                          badgeClass: 'bg-blue-100 text-blue-700',
+                        },
+                      ]
+                        .filter((item) => item.count > 0)
+                        .map((item) => (
+                          <button
+                            key={item.to}
+                            type="button"
+                            onClick={() => {
+                              setAlertsOpen(false);
+                              navigate(item.to);
+                            }}
+                            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
+                          >
+                            <span>{item.label}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${item.badgeClass}`}>
+                              {item.count}
+                            </span>
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
