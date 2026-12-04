@@ -13,6 +13,33 @@ th, td {
   white-space: nowrap !important;
 }
 
+/* Fix SweetAlert2 <select> & <input> styling under Tailwind/Chakra resets */
+.swal2-html-container input.swal2-input,
+.swal2-html-container select.swal2-input,
+.swal2-html-container select.swal2-select {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  font-size: 13px !important;
+  line-height: 40px !important;
+  box-shadow: none !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+}
+
+.swal2-html-container input.swal2-input:focus,
+.swal2-html-container select.swal2-input:focus,
+.swal2-html-container select.swal2-select:focus {
+  border-color: #0052cc !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.14) !important;
+}
+
 /* Custom Scrollbar for Smooth Horizontal Scrolling */
 ::-webkit-scrollbar {
   width: 6px;

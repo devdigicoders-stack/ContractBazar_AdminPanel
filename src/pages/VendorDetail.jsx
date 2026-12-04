@@ -45,6 +45,7 @@ import {
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import { adminPanelApi, getMediaUrl } from '../services/api';
+import DocumentPreviewModal from '../components/DocumentPreviewModal';
 
 export default function VendorDetail() {
   const { id } = useParams();
@@ -52,6 +53,7 @@ export default function VendorDetail() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
 
   useEffect(() => {
     fetchVendorDetail();
@@ -689,82 +691,52 @@ export default function VendorDetail() {
                     KYC Documents Attached
                   </Text>
                   <SimpleGrid columns={2} spacing={3}>
-                    {vendor.aadhaarFrontImg && (
-                      <Box bg="white" p={2} borderRadius="8px" textAlign="center" border="1px solid #CBD5E1">
-                        <Flex justify="space-between" align="center" mb={1}>
-                          <Text fontSize="11px" fontWeight="700">Aadhaar Front</Text>
-                          <a href={getMediaUrl(vendor.aadhaarFrontImg)} target="_blank" rel="noreferrer">
-                            <FiExternalLink size={12} color="#2563EB" />
-                          </a>
-                        </Flex>
-                        <Image
-                          src={getMediaUrl(vendor.aadhaarFrontImg)}
-                          fallbackSrc="https://placehold.co/150x90?text=Aadhaar"
-                          h="120px"
-                          w="100%"
-                          objectFit="contain"
-                          bg="#F1F5F9"
-                          borderRadius="4px"
-                        />
-                      </Box>
-                    )}
-                    {vendor.aadhaarBackImg && (
-                      <Box bg="white" p={2} borderRadius="8px" textAlign="center" border="1px solid #CBD5E1">
-                        <Flex justify="space-between" align="center" mb={1}>
-                          <Text fontSize="11px" fontWeight="700">Aadhaar Back</Text>
-                          <a href={getMediaUrl(vendor.aadhaarBackImg)} target="_blank" rel="noreferrer">
-                            <FiExternalLink size={12} color="#2563EB" />
-                          </a>
-                        </Flex>
-                        <Image
-                          src={getMediaUrl(vendor.aadhaarBackImg)}
-                          fallbackSrc="https://placehold.co/150x90?text=Aadhaar+Back"
-                          h="120px"
-                          w="100%"
-                          objectFit="contain"
-                          bg="#F1F5F9"
-                          borderRadius="4px"
-                        />
-                      </Box>
-                    )}
-                    {vendor.panCardImg && (
-                      <Box bg="white" p={2} borderRadius="8px" textAlign="center" border="1px solid #CBD5E1">
-                        <Flex justify="space-between" align="center" mb={1}>
-                          <Text fontSize="11px" fontWeight="700">PAN Card</Text>
-                          <a href={getMediaUrl(vendor.panCardImg)} target="_blank" rel="noreferrer">
-                            <FiExternalLink size={12} color="#2563EB" />
-                          </a>
-                        </Flex>
-                        <Image
-                          src={getMediaUrl(vendor.panCardImg)}
-                          fallbackSrc="https://placehold.co/150x90?text=PAN+Card"
-                          h="120px"
-                          w="100%"
-                          objectFit="contain"
-                          bg="#F1F5F9"
-                          borderRadius="4px"
-                        />
-                      </Box>
-                    )}
-                    {vendor.shopProofDoc && (
-                      <Box bg="white" p={2} borderRadius="8px" textAlign="center" border="1px solid #CBD5E1">
-                        <Flex justify="space-between" align="center" mb={1}>
-                          <Text fontSize="11px" fontWeight="700">Shop / Bhattha Proof</Text>
-                          <a href={getMediaUrl(vendor.shopProofDoc)} target="_blank" rel="noreferrer">
-                            <FiExternalLink size={12} color="#2563EB" />
-                          </a>
-                        </Flex>
-                        <Image
-                          src={getMediaUrl(vendor.shopProofDoc)}
-                          fallbackSrc="https://placehold.co/150x90?text=Shop+Doc"
-                          h="120px"
-                          w="100%"
-                          objectFit="contain"
-                          bg="#F1F5F9"
-                          borderRadius="4px"
-                        />
-                      </Box>
-                    )}
+                    {[
+                      { label: 'Aadhaar Front', path: vendor.aadhaarFrontImg, placeholder: 'https://placehold.co/150x90?text=Aadhaar' },
+                      { label: 'Aadhaar Back', path: vendor.aadhaarBackImg, placeholder: 'https://placehold.co/150x90?text=Aadhaar+Back' },
+                      { label: 'PAN Card', path: vendor.panCardImg, placeholder: 'https://placehold.co/150x90?text=PAN+Card' },
+                      { label: 'Shop / Bhattha Proof', path: vendor.shopProofDoc, placeholder: 'https://placehold.co/150x90?text=Shop+Doc' },
+                    ]
+                      .filter((d) => Boolean(d.path))
+                      .map((docItem) => {
+                        const docUrl = getMediaUrl(docItem.path);
+                        return (
+                          <Box
+                            key={docItem.label}
+                            bg="white"
+                            p={2}
+                            borderRadius="8px"
+                            textAlign="center"
+                            border="1px solid #CBD5E1"
+                            cursor="pointer"
+                            onClick={() => setPreviewDoc({ title: docItem.label, url: docUrl })}
+                            _hover={{ borderColor: '#2563EB' }}
+                          >
+                            <Flex justify="space-between" align="center" mb={1}>
+                              <Text fontSize="11px" fontWeight="700">{docItem.label}</Text>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPreviewDoc({ title: docItem.label, url: docUrl });
+                                }}
+                                title="View File"
+                              >
+                                <FiExternalLink size={12} color="#2563EB" />
+                              </button>
+                            </Flex>
+                            <Image
+                              src={docUrl}
+                              fallbackSrc={docItem.placeholder}
+                              h="120px"
+                              w="100%"
+                              objectFit="contain"
+                              bg="#F1F5F9"
+                              borderRadius="4px"
+                            />
+                          </Box>
+                        );
+                      })}
                   </SimpleGrid>
                 </Box>
               </SimpleGrid>
@@ -772,6 +744,7 @@ export default function VendorDetail() {
           </TabPanels>
         </Tabs>
       </Box>
+      <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </Box>
   );
 }

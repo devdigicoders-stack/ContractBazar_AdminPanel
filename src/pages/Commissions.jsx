@@ -29,11 +29,13 @@ import toast from 'react-hot-toast';
 import { adminPanelApi } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 
+const CATEGORY_COLORS = ['#E65100', '#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EC4899', '#64748B'];
+
 export default function Commissions() {
   const { t, isEnglish } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [timeRange, setTimeRange] = useState('7days');
+  const [timeRange, setTimeRange] = useState('all');
   const [data, setData] = useState({
     totals: {
       totalGrossSales: 0,
@@ -75,37 +77,57 @@ export default function Commissions() {
   }, [fetchRevenueData]);
 
   // Highcharts Pie / Donut Chart for Commission by Material Category
-  const pieChartSeries = data.commissionByCategory.map(item => ({
-    name: item._id,
-    y: item.totalCommission,
+  const categoryBreakdown = (data.commissionByCategory || []).map((item, idx) => ({
+    name: item._id && String(item._id).trim() ? String(item._id).trim() : (isEnglish ? 'Other Materials' : 'अन्य मटेरियल'),
+    totalCommission: Number(item.totalCommission) || 0,
+    totalSales: Number(item.totalSales) || 0,
+    ordersCount: Number(item.ordersCount) || 0,
+    color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
   }));
+
+  const totalCategoryCommission = categoryBreakdown.reduce((sum, item) => sum + item.totalCommission, 0);
+
+  const pieChartSeries = categoryBreakdown
+    .filter((item) => item.totalCommission > 0)
+    .map((item) => ({
+      name: item.name,
+      y: item.totalCommission,
+      totalSales: item.totalSales,
+      ordersCount: item.ordersCount,
+      color: item.color,
+    }));
 
   const categoryChartOptions = {
     chart: {
       type: 'pie',
       backgroundColor: 'transparent',
-      height: 290,
+      height: 230,
+      spacing: [8, 8, 8, 8],
     },
     title: { text: null },
     credits: { enabled: false },
     tooltip: {
-      pointFormat: '<b>₹{point.y:,.0f}</b> ({point.percentage:.1f}%)',
+      useHTML: true,
+      pointFormat: isEnglish
+        ? 'Commission: <b>₹{point.y:,.0f}</b> ({point.percentage:.1f}%)<br/>Sales: <b>₹{point.totalSales:,.0f}</b> • {point.ordersCount} orders'
+        : 'कमीशन: <b>₹{point.y:,.0f}</b> ({point.percentage:.1f}%)<br/>बिक्री: <b>₹{point.totalSales:,.0f}</b> • {point.ordersCount} ऑर्डर',
       backgroundColor: '#0F172A',
-      style: { color: '#FFF' },
+      style: { color: '#FFF', fontSize: '11px' },
       borderRadius: 10,
     },
     plotOptions: {
       pie: {
-        innerSize: '58%',
-        depth: 20,
+        innerSize: '60%',
+        size: '80%',
         allowPointSelect: true,
         cursor: 'pointer',
         dataLabels: {
           enabled: true,
-          format: '<b>{point.name}</b>: {point.percentage:.1f}%',
-          style: { fontSize: '10px', color: '#475569' }
+          distance: 14,
+          format: '<b>{point.percentage:.1f}%</b>',
+          style: { fontSize: '11px', fontWeight: '700', color: '#334155', textOutline: 'none' }
         },
-        colors: ['#E65100', '#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EC4899', '#64748B']
+        colors: CATEGORY_COLORS
       }
     },
     series: [{
@@ -261,7 +283,7 @@ export default function Commissions() {
                 <Skeleton height="120px" rounded="full" />
                 <Skeleton height="40px" />
               </Stack>
-            ) : pieChartSeries.length === 0 ? (
+            ) : categoryBreakdown.length === 0 ? (
               <div className="text-center py-12 text-slate-400">
                 <FiPieChart size={38} className="mx-auto mb-2 opacity-40 text-primary" />
                 <p className="text-xs font-bold text-slate-700">
@@ -272,7 +294,44 @@ export default function Commissions() {
                 </p>
               </div>
             ) : (
-              <HighchartsReact highcharts={Highcharts} options={categoryChartOptions} />
+              <div>
+                {pieChartSeries.length > 0 && (
+                  <HighchartsReact highcharts={Highcharts} options={categoryChartOptions} />
+                )}
+                <div className="mt-3 pt-3 border-t border-slate-100 space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {categoryBreakdown.map((cat) => {
+                    const sharePct =
+                      totalCategoryCommission > 0
+                        ? ((cat.totalCommission / totalCategoryCommission) * 100).toFixed(1)
+                        : '0.0';
+                    return (
+                      <div
+                        key={cat.name}
+                        className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-slate-50/80 hover:bg-slate-100/80 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: cat.color }}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-800 truncate">{cat.name}</p>
+                            <p className="text-[10px] text-slate-500">
+                              {cat.ordersCount} {isEnglish ? (cat.ordersCount === 1 ? 'order' : 'orders') : 'ऑर्डर'} • ₹{cat.totalSales.toLocaleString()} {isEnglish ? 'sales' : 'बिक्री'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-xs font-extrabold text-emerald-600">
+                            ₹{cat.totalCommission.toLocaleString()}
+                          </p>
+                          <p className="text-[10px] font-semibold text-slate-400">{sharePct}%</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
         </div>

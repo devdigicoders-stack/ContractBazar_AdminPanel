@@ -34,6 +34,7 @@ import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import { adminPanelApi, getMediaUrl } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
+import DocumentPreviewModal from '../components/DocumentPreviewModal';
 
 export default function Vendors() {
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ export default function Vendors() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [page, setPage] = useState(1);
   const [selectedVendor, setSelectedVendor] = useState(null);
+  const [previewDoc, setPreviewDoc] = useState(null);
   const itemsPerPage = 8;
 
   // Load Categories dynamically from the database
@@ -269,11 +271,18 @@ export default function Vendors() {
 
   // Dynamically populated Add Vendor Modal using DB categories
   const handleAddNewVendorModal = () => {
+    const escapeOpt = (str) =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
     // Build options from live categories in database
     let categoryOptionsHtml = '';
     if (categories.length > 0) {
       categoryOptionsHtml = categories.map(c => `
-        <option value="${c.name}">${c.name} ${c.hindiName ? `(${c.hindiName})` : ''}</option>
+        <option value="${escapeOpt(c.name)}">${escapeOpt(c.name)} ${c.hindiName ? `(${escapeOpt(c.hindiName)})` : ''}</option>
       `).join('');
     } else {
       categoryOptionsHtml = `
@@ -286,23 +295,47 @@ export default function Vendors() {
     Swal.fire({
       title: t('addVendorBtn'),
       html: `
-        <div style="text-align: left; font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
-          <label><b>${isEnglish ? 'Select Material Category (From Database):' : 'कैटेगरी चुनें (डेटाबेस से डायनामिक):'}</b></label>
-          <select id="swal-category" class="swal2-input" style="margin: 0; width: 100%; font-weight: bold; color: #0052CC;">
-            ${categoryOptionsHtml}
-          </select>
+        <div style="text-align: left; font-size: 12px; display: flex; flex-direction: column; gap: 10px;">
+          <div>
+            <label style="display: block; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              ${isEnglish ? 'Select Material Category (From Database):' : 'कैटेगरी चुनें (डेटाबेस से डायनामिक):'}
+            </label>
+            <select
+              id="swal-category"
+              class="swal2-input"
+              style="margin: 0; width: 100%; height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; background-color: #ffffff; font-size: 13px; font-weight: 700; color: #0052CC;"
+            >
+              ${categoryOptionsHtml}
+            </select>
+          </div>
 
-          <label><b>${isEnglish ? 'Shop / Bhattha Name:' : 'दुकान / भट्ठा का नाम:'}</b></label>
-          <input id="swal-biz-name" class="swal2-input" placeholder="उदा. माँ भवानी ईंट उद्योग" style="margin: 0; width: 100%;">
+          <div>
+            <label style="display: block; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              ${isEnglish ? 'Shop / Bhattha Name:' : 'दुकान / भट्ठा का नाम:'}
+            </label>
+            <input id="swal-biz-name" class="swal2-input" placeholder="उदा. माँ भवानी ईंट उद्योग" style="margin: 0; width: 100%;">
+          </div>
 
-          <label><b>${isEnglish ? 'Owner Full Name:' : 'मालिक का पूरा नाम:'}</b></label>
-          <input id="swal-owner-name" class="swal2-input" placeholder="उदा. राजेश कुमार" style="margin: 0; width: 100%;">
+          <div>
+            <label style="display: block; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              ${isEnglish ? 'Owner Full Name:' : 'मालिक का पूरा नाम:'}
+            </label>
+            <input id="swal-owner-name" class="swal2-input" placeholder="उदा. राजेश कुमार" style="margin: 0; width: 100%;">
+          </div>
 
-          <label><b>${isEnglish ? 'Mobile Number (10 Digits):' : 'मोबाइल नंबर:'}</b></label>
-          <input id="swal-mobile" class="swal2-input" placeholder="9876543210" style="margin: 0; width: 100%;">
+          <div>
+            <label style="display: block; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              ${isEnglish ? 'Mobile Number (10 Digits):' : 'मोबाइल नंबर:'}
+            </label>
+            <input id="swal-mobile" class="swal2-input" placeholder="9876543210" style="margin: 0; width: 100%;">
+          </div>
 
-          <label><b>${isEnglish ? 'Full Address:' : 'दुकान/भट्ठा का पूरा पता:'}</b></label>
-          <input id="swal-address" class="swal2-input" placeholder="उदा. फैजाबाद रोड, चिनहट, लखनऊ" style="margin: 0; width: 100%;">
+          <div>
+            <label style="display: block; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              ${isEnglish ? 'Full Address:' : 'दुकान/भट्ठा का पूरा पता:'}
+            </label>
+            <input id="swal-address" class="swal2-input" placeholder="उदा. फैजाबाद रोड, चिनहट, लखनऊ" style="margin: 0; width: 100%;">
+          </div>
         </div>
       `,
       showCancelButton: true,
@@ -692,73 +725,52 @@ export default function Vendors() {
                   {isEnglish ? 'Uploaded Official Files & Store Pictures:' : 'अपलोड किए गए दस्तावेज़ व दुकान/भट्ठा की फ़ोटो:'}
                 </h5>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {/* Aadhaar Front */}
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center flex flex-col items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-600 block mb-1">Aadhaar Front</span>
-                    {selectedVendor.aadhaarFrontImg ? (
-                      <a
-                        href={getMediaUrl(selectedVendor.aadhaarFrontImg)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
+                  {[
+                    { label: 'Aadhaar Front', filePath: selectedVendor.aadhaarFrontImg },
+                    { label: 'Aadhaar Back', filePath: selectedVendor.aadhaarBackImg },
+                    { label: 'PAN Card', filePath: selectedVendor.panCardImg },
+                    { label: 'Shop / Bhattha Proof', filePath: selectedVendor.shopProofDoc },
+                  ].map((docItem) => {
+                    const mediaUrl = docItem.filePath ? getMediaUrl(docItem.filePath) : '';
+                    const isPdfFile = String(docItem.filePath || '').split('?')[0].toLowerCase().endsWith('.pdf');
+                    return (
+                      <div
+                        key={docItem.label}
+                        className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center flex flex-col items-center justify-between gap-2"
                       >
-                        <FiEye size={12} /> View File
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-slate-400 italic">Not Uploaded</span>
-                    )}
-                  </div>
-
-                  {/* Aadhaar Back */}
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center flex flex-col items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-600 block mb-1">Aadhaar Back</span>
-                    {selectedVendor.aadhaarBackImg ? (
-                      <a
-                        href={getMediaUrl(selectedVendor.aadhaarBackImg)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
-                      >
-                        <FiEye size={12} /> View File
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-slate-400 italic">Not Uploaded</span>
-                    )}
-                  </div>
-
-                  {/* PAN Card */}
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center flex flex-col items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-600 block mb-1">PAN Card</span>
-                    {selectedVendor.panCardImg ? (
-                      <a
-                        href={getMediaUrl(selectedVendor.panCardImg)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
-                      >
-                        <FiEye size={12} /> View File
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-slate-400 italic">Not Uploaded</span>
-                    )}
-                  </div>
-
-                  {/* Shop Proof / License */}
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center flex flex-col items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-600 block mb-1">Shop / Bhattha Proof</span>
-                    {selectedVendor.shopProofDoc ? (
-                      <a
-                        href={getMediaUrl(selectedVendor.shopProofDoc)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
-                      >
-                        <FiEye size={12} /> View File
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-slate-400 italic">Not Uploaded</span>
-                    )}
-                  </div>
+                        <span className="text-[10px] font-bold text-slate-600 block">{docItem.label}</span>
+                        {mediaUrl ? (
+                          <>
+                            {!isPdfFile && (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewDoc({ title: docItem.label, url: mediaUrl })}
+                                className="w-full h-16 rounded-lg overflow-hidden bg-slate-200/70 border border-slate-200 hover:opacity-90 transition-opacity"
+                              >
+                                <img
+                                  src={mediaUrl}
+                                  alt={docItem.label}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDoc({ title: docItem.label, url: mediaUrl })}
+                              className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
+                            >
+                              <FiEye size={12} /> View File
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-[10px] text-slate-400 italic py-2">Not Uploaded</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Additional Store / Bhattha Photos */}
@@ -767,15 +779,14 @@ export default function Vendors() {
                     <span className="text-[10px] font-bold text-slate-500 block mb-2">Bhattha / Yard Photos ({selectedVendor.businessPhotos.length})</span>
                     <div className="flex flex-wrap gap-2">
                       {selectedVendor.businessPhotos.map((imgUrl, i) => (
-                        <a
+                        <button
                           key={i}
-                          href={getMediaUrl(imgUrl)}
-                          target="_blank"
-                          rel="noreferrer"
+                          type="button"
+                          onClick={() => setPreviewDoc({ title: `Bhattha / Yard Photo #${i + 1}`, url: getMediaUrl(imgUrl) })}
                           className="px-2.5 py-1 bg-white border border-slate-200 text-xs text-primary font-semibold rounded-lg hover:bg-orange-50 flex items-center gap-1 shadow-sm"
                         >
                           <FiEye size={12} /> Photo #{i + 1}
-                        </a>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -803,6 +814,8 @@ export default function Vendors() {
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </div>
   );
 }
